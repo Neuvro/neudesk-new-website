@@ -34,7 +34,7 @@ jobs:
           there=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GITHUB_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/neudesk/hosting")
           case "$there" in
             200) echo "go=yes" >> "$GITHUB_OUTPUT" ;;
-            404) echo "Cloudflare isn't connected yet. In Neudesk: Project setup, Set up hosting, Connect Cloudflare. The website goes online by itself after that." ;;
+            404) echo "Cloudflare isn't connected yet. In Neudesk, open Project setup and press Connect Cloudflare. The website goes online by itself after that." ;;
             *) echo "GitHub gave no answer ($there). Run this again."; exit 1 ;;
           esac
         env:
