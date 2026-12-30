@@ -1,0 +1,48 @@
+# The review build for Neudesk: on every push to any branch but an updater's, the production build plus the marks
+# Neudesk's Editor reads, handed over with GitHub's own token. No secret is stored. neudesk.json's build.workflow names
+# this file. Until the repository is connected the hand-over says so and passes.
+name: Neudesk review build
+on:
+  push:
+    # Every branch, so work has its build in Neudesk before it's live. An update's own branch, Neudesk's or a
+    # bot's, runs nothing that vouches for a build.
+    branches: ["**", "!neudesk/update-*", "!dependabot/**", "!renovate/**"]
+  repository_dispatch: # Neudesk asks for the first build once the repository is connected
+    types: [neudesk-build]
+  workflow_dispatch:
+concurrency:
+  group: neudesk-review-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  id-token: write # proves to Neudesk which repository, workflow, branch and commit this is
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  NEUDESK_ORIGIN: ${{ vars.NEUDESK_ORIGIN || 'https://next.neudesk.app' }}
+jobs:
+  handover:
+    name: Review build to Neudesk
+    if: github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000' || github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Neudesk's own address, and no other
+        working-directory: .
+        run: case "$NEUDESK_ORIGIN" in https://neudesk.app|https://next.neudesk.app|https://staging.neudesk.app|https://next-staging.neudesk.app) ;; *) echo "NEUDESK_ORIGIN isn't Neudesk's address"; exit 1 ;; esac
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false # it would look for pnpm or yarn before the next step makes them
+      - run: npm ci
+      - name: Review build
+        run: npx --no-install neudesk review
+      - name: Every key points at a value
+        run: npx --no-install neudesk precheck . --keys dist-review
+      - name: Hand the build to Neudesk
+        run: npx --no-install neudesk handover dist-review
