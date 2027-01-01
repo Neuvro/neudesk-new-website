@@ -14,14 +14,14 @@ concurrency:
 permissions:
   contents: read
   id-token: write # proves which repository, workflow and branch this is, for the pass
-  deployments: write # `neudesk domain` tells Neudesk how connecting the site's domain went
+  deployments: write # tells Neudesk why a deploy stopped, and how connecting the site's domain went
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
   WRANGLER_SEND_METRICS: "false"
 jobs:
   ready:
     name: Is there a Cloudflare to deploy to
-    if: github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000' || github.ref != 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000' || github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -58,7 +58,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # When it stops, Neudesk shows why. The build itself never gets the token.
+      - run: |
+          if npx --no-install neudesk tell -- true 2>/dev/null; then npx --no-install neudesk tell -- npm run build; else npm run build; fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # A repository with a key of its own (CLOUDFLARE_API_TOKEN) uses that instead of the pass.
       # A website with forms or a record of cookie choices: its databases are found or made first, in the EU, and their
       # tables brought up to date.
