@@ -1,0 +1,48 @@
+---
+// Asks before anything but the necessary cookies. It stays closed while the site uses no other tool. Its words, the tools
+// and the rules for each place are src/content/consent.json's, which Neudesk writes.
+import { ndOverlay } from "@neudesk-app/astro/runtime";
+import consent from "../content/consent.json";
+interface Props { lang: string }
+const words = consent.translations.find((x) => x.languages_code === Astro.props.lang) ?? consent.translations[0]!;
+const labels: Record<string, { name: string; description: string }> = words.labels;
+---
+<section class="cookies" data-consent hidden role="dialog" aria-label={words.title} {...ndOverlay()}>
+  <h2>{words.title}</h2>
+  <p>{words.body} <a href={consent.policy.page}>{words.policy_link}</a></p>
+  <p data-consent-gpc hidden>{words.gpc}</p>
+  <p data-consent-reloading hidden>{words.reloading}</p>
+  <div class="cookies-groups" data-consent-settings hidden>
+    {consent.categories.map((x) => (
+      <div>
+        {"required" in x && x.required
+          ? <strong>{labels[x.id]?.name}</strong>
+          : <label><input type="checkbox" data-category={x.id} /> {labels[x.id]?.name}</label>}
+        <p>{labels[x.id]?.description}</p>
+      </div>
+    ))}
+  </div>
+  <div class="cookies-buttons">
+    <button type="button" data-consent-action="accept">{words.accept}</button>
+    <button type="button" data-consent-action="reject">{words.reject}</button>
+    <button type="button" data-consent-action="choose" aria-expanded="false">{words.choose}</button>
+    <button type="button" data-consent-action="save" hidden>{words.save}</button>
+  </div>
+</section>
+<style>
+  .cookies {
+    position: fixed; inset: auto auto 16px 16px; z-index: 90; width: min(420px, calc(100vw - 32px)); max-height: 80vh; overflow: auto;
+    padding: 24px; background: var(--color-bg); color: var(--color-fg); border: 1px solid var(--color-line); border-radius: var(--radius-panel);
+  }
+  .cookies[hidden], .cookies [hidden] { display: none; }
+  .cookies h2 { margin: 0 0 8px; font: inherit; font-weight: 600; }
+  .cookies p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .cookies p + p { margin-top: 8px; }
+  .cookies-groups { display: grid; gap: 16px; margin-top: 16px; }
+  .cookies-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .cookies-buttons button {
+    min-height: 44px; padding: 0 18px; font: inherit; font-size: 15px; cursor: pointer;
+    background: var(--color-fg); color: var(--color-bg); border: 1px solid var(--color-fg); border-radius: var(--radius-button);
+  }
+  .cookies-buttons [data-consent-action="choose"] { background: transparent; color: inherit; }
+</style>

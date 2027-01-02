@@ -1,0 +1,83 @@
+---
+// One of the site's forms, drawn from its file in src/content/forms, so a question added in Neudesk shows by itself.
+import { ndState } from "@neudesk-app/astro/runtime";
+import { readForm } from "@neudesk-app/forms";
+interface Props {
+  /** The form's file. */
+  file: unknown;
+  class?: string;
+}
+const { form, faults } = readForm(Astro.props.file);
+if (!form) throw new Error(`A form's file can't be read: ${JSON.stringify(faults)}`); // what the Worker would refuse stops the build
+const byRule = new Set(form.rules?.map((r) => r.show));
+const kinds = {
+  text: { type: "text" }, email: { type: "email" }, phone: { type: "tel" }, date: { type: "date" },
+  number: { type: "text", inputmode: "decimal" },
+  url: { type: "text", inputmode: "url" }, // type="url" refuses example.com, which is what people type
+} as const;
+const at = `form-${form.id}`;
+---
+<form id={at} class:list={["form", Astro.props.class]} action={`/api/forms/${form.id}`} method="post" data-form={form.id}
+  data-send={form.submit.label} data-busy={form.submit.busy} data-page={form.success.kind === "page" ? form.success.page : undefined}
+  {...ndState(form.id, ["ready", "errors", "sent", "failed"], { kind: "form" })}>
+  <div class="form-answers" data-answers>
+    <div class="form-trap" aria-hidden="true"><input type="text" name="_website" tabindex="-1" autocomplete="off" /></div>
+    <input type="hidden" name="_page" value={Astro.url.pathname} />
+    <div class="form-summary" data-form-summary hidden tabindex="-1" role="group" aria-labelledby={`${at}-check`}>
+      <p id={`${at}-check`}>{form.errors.title}</p>
+      <ul data-form-summary-list></ul>
+    </div>
+    {form.fields.map((f) => {
+      if (f.type === "hidden") return <input type="hidden" name={f.name} />;
+      const id = `${form.id}-${f.id}`;
+      const same = { name: f.name, required: f.required && !byRule.has(f.id), "aria-describedby": f.help && `${id}-help` };
+      return (
+        <div class:list={["form-field", `form-${f.type}`, f.width === "half" && "form-half"]} data-field>
+          {f.type === "choice" || f.type === "choices" ? (
+            <fieldset>
+              <legend>{f.label}</legend>
+              <div class="form-options">
+                {f.options?.map((o, i) => (
+                  <label><input {...same} required={f.type === "choice" && same.required} id={i ? `${id}-${o.id}` : id} type={f.type === "choice" ? "radio" : "checkbox"} value={o.id} /><span>{o.label}</span></label>
+                ))}
+              </div>
+            </fieldset>
+          ) : f.type === "checkbox" || f.type === "consent" ? (
+            <label class="form-tick"><input {...same} id={id} type="checkbox" /><span>{f.label}</span></label>
+          ) : (
+            <label for={id}>{f.label}</label>
+          )}
+          {f.type === "select" && (
+            <select {...same} id={id}>
+              <option value=""></option>
+              {f.options?.map((o) => <option value={o.id}>{o.label}</option>)}
+            </select>
+          )}
+          {f.type === "long_text" && <textarea {...same} id={id} rows={4} maxlength={f.max} placeholder={f.placeholder}></textarea>}
+          {f.type in kinds && <input {...same} {...kinds[f.type as keyof typeof kinds]} id={id} maxlength={f.type === "number" ? undefined : f.max} placeholder={f.placeholder} autocomplete={f.autocomplete as "on"} />}
+          {f.help && <p class="form-help" id={`${id}-help`}>{f.help}</p>}
+          <p class="form-error" id={`${id}-error`} data-error hidden>{f.error ?? (f.required ? form.errors.missing : form.errors.wrong)}</p>
+        </div>
+      );
+    })}
+    <div class="form-end">
+      <button class="button" type="submit">{form.submit.label}</button>
+      <div class="form-failed" id={`${at}-failed`} data-form-failed tabindex="-1" role="alert"><p>{form.failure.text}</p></div>
+    </div>
+  </div>
+  <div class="form-sent" id={`${at}-sent`} data-form-sent tabindex="-1" role="status">
+    {form.success.kind !== "page" && <h2>{form.success.title}</h2>}
+    {form.success.kind !== "page" && form.success.text && <p>{form.success.text}</p>}
+    {form.success.kind === "download" && <p><a href={form.success.file} download>{form.success.label}</a></p>}
+  </div>
+</form>
+
+<script src="../scripts/forms.ts"></script>
+
+<style>
+  .form-trap { position: absolute; inset-inline-start: -9999px; }
+  .form [hidden] { display: none; }
+  /* Not `hidden` in the markup: without a script the address decides which one shows. */
+  form:not([data-ready]) :is([data-form-sent], [data-form-failed]):not(:target) { display: none; }
+  form:has([data-form-sent]:target) [data-answers] { display: none; }
+</style>

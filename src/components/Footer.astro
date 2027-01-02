@@ -1,0 +1,21 @@
+---
+import CookieSettings from "./CookieSettings.astro";
+import site from "../content/globals/site.json";
+import footer from "../content/globals/footer.json";
+interface Props { path: string }
+---
+<footer class="foot">
+  <p>{site.footer_text}</p>
+  <ul>
+    <li><a href="/legal/privacy/">{footer.privacy_label}</a></li>
+    <li><a href="/legal/cookie-policy/">{footer.cookies_label}</a></li>
+    <li><CookieSettings lang={site.lang} /></li>
+  </ul>
+</footer>
+<style>
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 32px; margin-inline: var(--spacing-edge); padding-block: 20px; border-top: 1px solid var(--color-line); }
+  .foot p, a, .foot :global(.cookie-settings) { line-height: 44px; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  a, .foot :global(.cookie-settings) { display: block; text-decoration: none; }
+  a:hover, .foot :global(.cookie-settings:hover) { text-decoration: underline; text-underline-offset: 0.3em; }
+</style>

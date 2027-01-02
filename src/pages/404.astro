@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import page from "../content/pages/404.json";
+---
+<Base title={page.seo_title} description={page.seo_description} path="/404/" from="pages/404.json" look="plain" noindex>
+  <section class="plain-page">
+    <h1>{page.title}</h1>
+    <p>{page.body}</p>
+    <p><a class="button" href="/">{page.home_label}</a></p>
+  </section>
+</Base>

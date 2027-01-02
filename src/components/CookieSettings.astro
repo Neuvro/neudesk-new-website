@@ -1,0 +1,14 @@
+---
+// The way back to the cookie choice, at the foot of every page.
+import { ndConsent } from "@neudesk-app/astro/runtime";
+import consent from "../content/consent.json";
+interface Props { lang: string }
+const words = consent.translations.find((x) => x.languages_code === Astro.props.lang) ?? consent.translations[0]!;
+---
+<button type="button" class="cookie-settings" data-consent-open><span class="reopen" {...ndConsent("reopen")}>{words.reopen}</span><span class="optout" {...ndConsent("optout")}>{words.optout}</span></button>
+<style>
+  .cookie-settings { padding: 0; font: inherit; color: inherit; text-align: inherit; background: none; border: 0; cursor: pointer; }
+  .cookie-settings .optout { display: none; }
+  .cookie-settings[data-consent-ask="link"] .optout { display: inline; }
+  .cookie-settings[data-consent-ask="link"] .reopen { display: none; }
+</style>

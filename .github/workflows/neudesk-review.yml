@@ -1,7 +1,7 @@
 # The review build for Neudesk: on every push to any branch but an updater's, the production build plus the marks
 # Neudesk's Editor reads, handed over with GitHub's own token. No secret is stored. neudesk.json's build.workflow names
 # this file. Until the repository is connected the hand-over says so and passes.
-name: Neudesk review build
+name: Trial of the measuring steps
 on:
   push:
     # Every branch, so work has its build in Neudesk before it's live. An update's own branch, Neudesk's or a
@@ -52,7 +52,7 @@ jobs:
       # about a minute of GitHub's time to each publish. It only reports: whatever it finds, and even if it stops, the build goes
       # on to Neudesk and the website goes online. Take the two steps out to stop measuring.
       - name: How fast two pages are, on a phone and a computer
-        if: github.ref == 'refs/heads/main' && hashFiles('node_modules/lighthouse/package.json') != ''
+        if: hashFiles('node_modules/lighthouse/package.json') != ''
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -60,12 +60,13 @@ jobs:
         # The home page and the next page that isn't a legal one, in the website's own order.
         run: npx --no-install neudesk speed dist-review $(node -p 'require("./dist-review/__neudesk/manifest.json").pages.map(p => p.path).filter(p => !/^\/(legal|404)/.test(p)).slice(0, 2).join(" ")')
       - name: Accessibility, content, search and the rest
-        if: github.ref == 'refs/heads/main' && hashFiles('node_modules/axe-core/package.json') != ''
+        if: hashFiles('node_modules/axe-core/package.json') != ''
         continue-on-error: true
         timeout-minutes: 5
         env:
           CHROME_PATH: /usr/bin/google-chrome
         # --no-outside: links to other websites aren't asked, which would take up to three minutes more.
         run: npm run build && npx --no-install neudesk check --no-outside --report-only --out dist-review/__neudesk/check.json
-      - name: Hand the build to Neudesk
-        run: npx --no-install neudesk handover dist-review
+      - name: What they wrote
+        if: always()
+        run: ls -la dist-review/__neudesk; cat dist-review/__neudesk/speed.json | head -c 3000; node -e 'const c=require("./dist-review/__neudesk/check.json"); console.log(JSON.stringify(c).slice(0,3000))'

@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "example-house",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "workers_dev": true,
+  "vars": { "ACCESS_REQUIRED": "false", "NEUDESK_LINK": "production", "NEUDESK_PROJECT": "00000000-0000-0000-0000-000000000000" },
+  // Two databases, both in the owner's own account: what people send through the forms, and the log of cookie choices.
+  // The deploy finds or makes each by its name.
+  "d1_databases": [
+    { "binding": "NEUDESK_DB", "database_name": "example-house-neudesk", "database_id": "local", "migrations_dir": "migrations-neudesk" },
+    { "binding": "CONSENT_DB", "database_name": "example-house-consent", "database_id": "local", "migrations_dir": "migrations" }
+  ],
+  "ratelimits": [
+    { "name": "FORMS_LIMIT", "namespace_id": "945542", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CONSENT_LIMIT", "namespace_id": "945543", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

@@ -1,0 +1,11 @@
+{
+  "label": "Main",
+  "open_label": "Menu",
+  "close_label": "Close",
+  "items": [
+    {
+      "label": "Contact",
+      "href": "/contact/"
+    }
+  ]
+}

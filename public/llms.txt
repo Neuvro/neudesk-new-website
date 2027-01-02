@@ -1,0 +1,5 @@
+# Example House
+
+> A new website is on its way.
+
+- [Contact](https://www.example.com/contact/): how to get in touch.

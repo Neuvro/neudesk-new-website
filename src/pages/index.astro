@@ -1,0 +1,20 @@
+---
+import { ndLink } from "@neudesk-app/astro/runtime";
+import Base from "../layouts/Base.astro";
+import page from "../content/pages/home.json";
+---
+<Base title={page.seo_title} description={page.seo_description} heading={page.title} path="/" from="pages/home.json">
+  <section class="first">
+    <h1 class="huge">{page.title}</h1>
+    <div class="after">
+      <p class="lead">{page.text}</p>
+      <a class="button" href={page.link} {...ndLink("pages/home.json#link")}>{page.link_label}</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .first { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: calc(100svh - 85px); padding: calc(var(--bar) + clamp(24px, 6vh, 72px)) var(--spacing-edge) var(--spacing-edge); }
+  h1 { max-width: 9.5em; margin-inline-start: -0.05em; }
+  .after { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 48px; }
+  .lead { max-width: 22em; }
+</style>

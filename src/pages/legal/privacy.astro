@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import page from "../../content/pages/legal/privacy.json";
+---
+<Base title={page.seo_title} description={page.seo_description} heading={page.title} path="/legal/privacy/" from="pages/legal/privacy.json" look="plain">
+  <article class="legal">
+    <h1>{page.title}</h1>
+    <div set:html={page.body} />
+  </article>
+</Base>

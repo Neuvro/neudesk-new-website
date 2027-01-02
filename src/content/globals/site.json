@@ -1,0 +1,7 @@
+{
+  "name": "Example House",
+  "lang": "en",
+  "skip_label": "Skip to the content",
+  "title_pattern": "{page} | Example House",
+  "footer_text": "More soon."
+}

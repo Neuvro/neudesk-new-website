@@ -1,0 +1,30 @@
+---
+// One picture of the site: made at several widths, fetched when it's near, and marked with its field so it can be changed
+// in Neudesk's editor. `first` is for a picture on the first screen, fetched before anything else.
+import { Image } from "astro:assets";
+import { nd } from "@neudesk-app/astro/runtime";
+import { WIDTHS, image } from "../lib/images";
+interface Props {
+  file: string;
+  alt: string;
+  /** The field that names the picture: "pages/home.json#hero_image" or "projects@1#cover". */
+  field: string;
+  /** How wide it's drawn, for the browser to choose by. */
+  sizes: string;
+  first?: boolean;
+  class?: string;
+}
+const { file, alt, field, sizes, first = false, class: cls } = Astro.props;
+const src = image(file);
+---
+<Image
+  class:list={["picture", cls]}
+  src={src}
+  alt={alt}
+  width={Math.min(1600, src.width)}
+  widths={WIDTHS.filter((w) => w <= src.width)}
+  sizes={sizes}
+  loading={first ? "eager" : "lazy"}
+  fetchpriority={first ? "high" : undefined}
+  {...nd(field, "image")}
+/>

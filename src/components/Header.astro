@@ -1,0 +1,25 @@
+---
+import { nd, ndLink } from "@neudesk-app/astro/runtime";
+import site from "../content/globals/site.json";
+import navigation from "../content/globals/navigation.json";
+interface Props { path: string; label: string }
+const { path, label } = Astro.props;
+const menu = "globals/navigation.json#items";
+---
+<header class="bar">
+  <a class="name" href="/">{site.name}</a>
+  <nav aria-label={label}>
+    <ul {...nd(menu, "list")}>
+      {navigation.items.map((item, i) => (
+        <li {...nd(`${menu}.${i}`, "item")}><a href={item.href} aria-current={item.href === path ? "page" : undefined} {...ndLink(`${menu}.${i}.href`)}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+<style>
+  .bar { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--bar); padding-inline: var(--spacing-edge); }
+  a { display: block; line-height: 44px; font-weight: 600; text-decoration: none; }
+  .name { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.4vw, 36px); }
+  li a:hover, li a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+</style>

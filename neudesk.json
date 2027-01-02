@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/@neudesk-app/cli/neudesk.schema.json",
+  "contract": 1,
+  "branches": {
+    "production": "main",
+    "staging": "neudesk/staging",
+    "working": "neudesk/"
+  },
+  "content": {
+    "root": "src/content",
+    "files": [
+      {
+        "path": "pages/*.json",
+        "kind": "page"
+      },
+      {
+        "path": "pages/legal/*.json",
+        "kind": "page"
+      }
+    ],
+    "globals": [
+      {
+        "path": "globals/site.json",
+        "fixed": [
+          "lang"
+        ]
+      },
+      {
+        "path": "globals/navigation.json",
+        "lists": [
+          {
+            "path": "items",
+            "min": 1,
+            "max": 8,
+            "item": "link"
+          }
+        ],
+        "links": [
+          {
+            "path": "items.*.href",
+            "form": "href"
+          }
+        ]
+      },
+      {
+        "path": "globals/footer.json"
+      },
+      {
+        "path": "globals/business.json"
+      }
+    ],
+    "collections": []
+  },
+  "details": {
+    "name": "globals/site.json#name",
+    "titlePattern": "globals/site.json#title_pattern"
+  },
+  "forms": {
+    "folder": "src/content/forms"
+  },
+  "consent": {
+    "file": "src/content/consent.json"
+  },
+  "redirects": {
+    "path": "src/content/redirects.json"
+  },
+  "media": {
+    "dir": "src/assets/img",
+    "reference": "file",
+    "maxMb": 15
+  },
+  "design": {
+    "tokens": "design/tokens.json"
+  },
+  "shareImages": {
+    "file": "src/content/share-images.json",
+    "fonts": "src/assets/share-fonts",
+    "tokens": "design/tokens.json"
+  },
+  "build": {
+    "workflow": ".github/workflows/neudesk-review.yml"
+  },
+  "siteFiles": {
+    "robots": "public/robots.txt",
+    "llms": "public/llms.txt",
+    "favicon": "public/favicon.svg",
+    "domain": ".neudesk/domain.json"
+  },
+  "business": {
+    "phone": "globals/business.json#phone",
+    "email": "globals/business.json#email"
+  }
+}

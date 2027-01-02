@@ -1,0 +1,118 @@
+{
+  "consent": 2,
+  "version": 1,
+  "askAgainFrom": 1,
+  "updated": "2026-12-30",
+  "categories": [
+    {
+      "id": "necessary",
+      "required": true
+    }
+  ],
+  "services": [
+    {
+      "id": "neudesk-consent",
+      "name": "Cookie choice",
+      "provider": "Example House",
+      "category": "necessary",
+      "policy": null,
+      "hosts": [],
+      "consentMode": [],
+      "advanced": false,
+      "cookies": [
+        {
+          "name": "nd-consent",
+          "pattern": false,
+          "kind": "localStorage",
+          "party": "first"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "everywhere",
+      "where": [
+        "*"
+      ],
+      "ask": "banner",
+      "months": 6,
+      "states": {
+        "necessary": "always"
+      }
+    }
+  ],
+  "signals": {},
+  "policy": {
+    "page": "/legal/cookie-policy/",
+    "write": "neudesk"
+  },
+  "translations": [
+    {
+      "languages_code": "en",
+      "title": "Cookies on this site",
+      "body": "We use cookies to keep the site working and, with your choice, to measure visits and the ads we run. Change your choice any time with Cookie settings at the foot of every page.",
+      "accept": "Accept all",
+      "reject": "Reject all",
+      "choose": "Choose",
+      "save": "Save choices",
+      "reopen": "Cookie settings",
+      "optout": "Do not sell or share my information",
+      "policy_link": "Cookie policy",
+      "gpc": "Your browser sends Global Privacy Control, so everything but necessary cookies is off.",
+      "reloading": "Updating the page to apply your choice",
+      "labels": {
+        "necessary": {
+          "name": "Necessary",
+          "description": "Keep the site working and remember your cookie choice. Always on."
+        }
+      },
+      "services": {
+        "neudesk-consent": {
+          "purpose": "Remembers your cookie choice.",
+          "durations": {
+            "nd-consent": "Until you change your choice"
+          }
+        }
+      },
+      "document": {
+        "intro": {
+          "title": "Cookies on this site",
+          "body": "This page lists the cookies and similar technologies this site uses, what each is for and how long it lasts, and how to change your choice."
+        },
+        "what": {
+          "title": "What cookies are",
+          "body": "Cookies are small files a site stores in your browser. Similar technologies, such as local storage, keep information in your browser in the same way. This page calls them all cookies."
+        },
+        "categories": {
+          "title": "The cookies we use",
+          "body": "Each group below says what its cookies are for. Necessary cookies are always on, because the site needs them to work. The others are used only as your choice allows."
+        },
+        "choices": {
+          "title": "Changing your choice",
+          "body": "You can change your choice at any time with the cookie settings link at the foot of every page. Turning a group off deletes its cookies on this site."
+        },
+        "gpc": {
+          "title": "Global Privacy Control",
+          "body": "If your browser sends the Global Privacy Control signal, everything but the necessary cookies stays off."
+        },
+        "changes": {
+          "title": "Changes to this page",
+          "body": "This page is updated whenever the cookies the site uses change."
+        },
+        "table": {
+          "name": "Name",
+          "provider": "Provider",
+          "purpose": "Purpose",
+          "duration": "How long",
+          "party": "Set by",
+          "first": "This site",
+          "third": "Another company",
+          "unstated": "Not stated by the provider",
+          "always": "Always on",
+          "none": "This group uses no cookies."
+        }
+      }
+    }
+  ]
+}

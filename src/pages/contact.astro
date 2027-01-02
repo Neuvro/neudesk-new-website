@@ -1,0 +1,28 @@
+---
+import { nd } from "@neudesk-app/astro/runtime";
+import Base from "../layouts/Base.astro";
+import Form from "../components/Form.astro";
+import page from "../content/pages/contact.json";
+import business from "../content/globals/business.json";
+import form from "../content/forms/contact.json";
+import { telHref } from "../lib/business";
+---
+<Base title={page.seo_title} description={page.seo_description} heading={page.title} path="/contact/" from="pages/contact.json">
+  <div class="ask">
+    <div>
+      <h1 class="title">{page.title}</h1>
+      <p class="lead">{page.text}</p>
+      <address>
+        {business.email && <a href={`mailto:${business.email}`} {...nd("globals/business.json#email")}>{business.email}</a>}
+        {business.phone && <a href={telHref(business.phone)} {...nd("globals/business.json#phone")}>{business.phone}</a>}
+      </address>
+    </div>
+    <Form file={form} />
+  </div>
+</Base>
+<style>
+  .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(32px, 6vw, 96px); min-height: calc(100svh - 85px); padding: calc(var(--bar) + clamp(24px, 6vh, 72px)) var(--spacing-edge) var(--spacing-block); }
+  .lead { margin-top: 24px; max-width: 20em; }
+  address { display: grid; justify-items: start; margin-top: 20px; font-weight: 600; } address a { line-height: 44px; text-underline-offset: 0.25em; }
+  @media (max-width: 860px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+</style>

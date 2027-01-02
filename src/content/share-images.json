@@ -1,0 +1,109 @@
+{
+  "version": 4,
+  "enabled": true,
+  "site": {
+    "image": null,
+    "title": "",
+    "description": ""
+  },
+  "active": "site",
+  "keep": [],
+  "templates": [
+    {
+      "id": "site",
+      "name": "Plain",
+      "global": {
+        "area": "full",
+        "stack": {
+          "kind": "stack",
+          "id": "content",
+          "direction": "column",
+          "distribute": "between",
+          "align": "start",
+          "gap": 20,
+          "padding": [
+            48,
+            56,
+            56,
+            56
+          ],
+          "children": [
+            {
+              "kind": "text",
+              "id": "site",
+              "source": "siteName",
+              "font": "Albert Sans",
+              "weight": 700,
+              "size": 36,
+              "minSize": 18,
+              "color": {
+                "token": "fg"
+              },
+              "lineHeight": 1,
+              "letterSpacing": -0.04,
+              "maxLines": 1,
+              "shrink": true,
+              "case": "asWritten",
+              "textAlign": "start"
+            },
+            {
+              "kind": "text",
+              "id": "page",
+              "source": "field:title",
+              "font": "Albert Sans",
+              "weight": 700,
+              "size": 118,
+              "minSize": 48,
+              "color": {
+                "token": "fg"
+              },
+              "lineHeight": 1,
+              "letterSpacing": -0.04,
+              "maxLines": 3,
+              "shrink": true,
+              "case": "asWritten",
+              "textAlign": "start"
+            }
+          ]
+        },
+        "layers": [
+          {
+            "id": "ground",
+            "kind": "solid",
+            "visible": true,
+            "opacity": 1,
+            "blend": "normal",
+            "color": {
+              "token": "bg"
+            }
+          }
+        ],
+        "effects": {
+          "grain": null,
+          "vignette": null,
+          "noise": null,
+          "blur": null,
+          "tint": null
+        }
+      },
+      "collections": {
+        "on": false,
+        "items": {}
+      },
+      "utility": {
+        "on": false,
+        "items": {}
+      },
+      "custom": {}
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Albert Sans",
+      "weight": 700,
+      "style": "normal",
+      "file": "albert-sans-700.woff2",
+      "fallback": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "contact",
+  "name": "Contact",
+  "fields": [
+    { "id": "f_name", "type": "text", "name": "name", "label": "Your name", "required": true, "autocomplete": "name", "width": "half", "error": "Tell us your name" },
+    { "id": "f_email", "type": "email", "name": "email", "label": "Email", "required": true, "autocomplete": "email", "width": "half", "error": "Check your email address" },
+    { "id": "f_message", "type": "long_text", "name": "message", "label": "Message", "required": true, "max": 4000, "error": "Write a message" }
+  ],
+  "submit": { "label": "Send", "busy": "Sending" },
+  "success": { "kind": "message", "title": "Thank you", "text": "Your message is with us. We'll write back soon." },
+  "failure": { "text": "That didn't send. Please try again." },
+  "errors": { "title": "Please check these", "missing": "Fill this in", "wrong": "Check this" },
+  "keep": { "months": 12 }
+}

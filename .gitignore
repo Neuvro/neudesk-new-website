@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-review/
+.astro/
+.wrangler/
+.cache/
+.env
+.env.*
+.DS_Store
+wrangler.deploy.json
+wrangler.staging.deploy.json
+# Made from design/tokens.json by every build.
+src/styles/tokens.css

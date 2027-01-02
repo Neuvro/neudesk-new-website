@@ -1,0 +1,93 @@
+---
+// Every page's frame: its head from the page's own settings, the menu, the footer and the cookie banner. Every word comes
+// from src/content; the marks for Neudesk's editor appear in the review build only.
+import "../styles/tokens.css";
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import { ldText, ndPage, unmarked, webPageLd } from "@neudesk-app/astro/runtime";
+import { consentHeadScript, consentRuntimeJson } from "@neudesk-app/astro/consent";
+import { shareCard, shareSite } from "@neudesk-app/share-images/astro";
+import { image } from "../lib/images";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import consent from "../content/consent.json";
+import site from "../content/globals/site.json";
+import navigation from "../content/globals/navigation.json";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's address, with its slashes: /contact/. */
+  path: string;
+  /** What holds the page's settings: its content file (pages/contact.json) or its item (projects@1). */
+  from: string;
+  /** The page's own heading, where it's shorter than its title: what its card says. */
+  heading?: string | undefined;
+  /** The page's own picture, for its card when the page is shared. */
+  picture?: string | undefined;
+  /** What the page is, for its own look: a class on the body. */
+  look?: string | undefined;
+  noindex?: boolean;
+  /** What search engines read about the page, when it's more than a page: the business itself, on its front page. */
+  ld?: Record<string, unknown> | undefined;
+}
+const { title, description, path, from, heading, picture, look, noindex = false, ld } = Astro.props;
+const address = new URL(path, Astro.site).href;
+const whole = unmarked(site.title_pattern).replace("{page}", () => title);
+const card = shareCard({
+  path, collection: from.includes("@") ? from.split("@")[0]! : null, noindex,
+  values: { title: heading ?? title, seo_title: title, seo_description: description, site_name: site.name, image: picture ?? null },
+});
+const file = card ? null : picture ?? shareSite()?.image ?? null;
+const own = file ? await getImage({ src: image(file), width: 1200, height: 630, fit: "cover", format: "jpg" }) : null;
+const share = card ?? (own ? { src: own.src, width: 1200, height: 630, alt: title } : null);
+const entry = ndPage({
+  units: [
+    { key: `${from}#seo_title`, kind: "meta", slot: "title" },
+    { key: `${from}#seo_description`, kind: "meta", slot: "description" },
+    ...(from.includes("@") ? [{ key: `${from}#slug`, kind: "meta", slot: "slug" }] : []),
+    // The menu's name for screen readers: a value with no element of its own.
+    { key: "globals/navigation.json#label", kind: "text" },
+  ],
+});
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <script is:inline data-own set:html={consentHeadScript(consent)}></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline data-own>document.documentElement.classList.add("js")</script>
+    <title>{whole}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={address} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {share && <meta property="og:image" content={new URL(share.src, Astro.site).href} />}
+    {share && <meta property="og:image:width" content={String(share.width)} />}
+    {share && <meta property="og:image:height" content={String(share.height)} />}
+    {share && <meta property="og:image:type" content="image/jpeg" />}
+    {share && <meta property="og:image:alt" content={share.alt} />}
+    <meta name="twitter:card" content={share ? "summary_large_image" : "summary"} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <slot name="head" />
+    {!noindex && <script type="application/ld+json" set:html={ldText(ld ?? webPageLd({ name: title, url: address, description }))} />}
+    {entry && <script type="application/json" data-nd-page set:html={entry} />}
+  </head>
+  <body class={look}>
+    <a class="skip" href="#main">{site.skip_label}</a>
+    <Header path={path} label={navigation.label} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer path={path} />
+    <CookieBanner lang={site.lang} />
+    <script type="application/json" data-nd-consent set:html={consentRuntimeJson(consent)}></script>
+    <script src="../scripts/cookies.ts"></script>
+    <script src="../scripts/site.ts"></script>
+  </body>
+</html>

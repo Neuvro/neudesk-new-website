@@ -1,0 +1,14 @@
+---
+import { consentPolicy } from "@neudesk-app/astro/consent";
+import Base from "../../layouts/Base.astro";
+import page from "../../content/pages/legal/cookie-policy.json";
+import consent from "../../content/consent.json";
+import site from "../../content/globals/site.json";
+---
+<Base title={page.seo_title} description={page.seo_description} heading={page.title} path="/legal/cookie-policy/" from="pages/legal/cookie-policy.json" look="plain">
+  <article class="legal">
+    <h1>{page.title}</h1>
+    <div set:html={consentPolicy(consent, site.lang)} />
+    <p data-consent-record hidden>{page.record_label} <code data-consent-id></code></p>
+  </article>
+</Base>
