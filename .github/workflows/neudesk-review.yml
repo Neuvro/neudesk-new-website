@@ -24,7 +24,7 @@ jobs:
     name: Review build to Neudesk
     if: github.event_name != 'push' || github.event.before != '0000000000000000000000000000000000000000' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30 # more than every step's own limit together with 15 minutes for the rest
     defaults:
       run:
         working-directory: .
@@ -48,5 +48,24 @@ jobs:
         run: npx --no-install neudesk review
       - name: Every key points at a value
         run: npx --no-install neudesk precheck . --keys dist-review
+      # What the website's score in Neudesk rests on, measured here on main only, and only if the website brings the tools. It adds
+      # about a minute of GitHub's time to each publish. It only reports: whatever it finds, and even if it stops, the build goes
+      # on to Neudesk and the website goes online. Take the two steps out to stop measuring.
+      - name: How fast two pages are, on a phone and a computer
+        if: github.ref == 'refs/heads/main' && hashFiles('node_modules/lighthouse/package.json') != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CHROME_PATH: /usr/bin/google-chrome # the one GitHub's machine has, so none is downloaded
+        # The home page and the next page that isn't a legal one, in the website's own order.
+        run: npx --no-install neudesk speed dist-review $(node -p 'require("./dist-review/__neudesk/manifest.json").pages.map(p => p.path).filter(p => !/^\/(legal|404)/.test(p)).slice(0, 2).join(" ")')
+      - name: Accessibility, content, search and the rest
+        if: github.ref == 'refs/heads/main' && hashFiles('node_modules/axe-core/package.json') != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        # --no-outside: links to other websites aren't asked, which would take up to three minutes more.
+        run: npm run build && npx --no-install neudesk check --no-outside --report-only --out dist-review/__neudesk/check.json
       - name: Hand the build to Neudesk
         run: npx --no-install neudesk handover dist-review
